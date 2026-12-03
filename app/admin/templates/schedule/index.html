@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Расписание — VEYRO{% endblock %}
+{% block page_title %}Расписание{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-end" method="get" action="/admin/schedule">
+      <div class="col-12 col-md-6">
+        <label class="form-label small text-muted">Мастер</label>
+        <select class="form-select" name="staff_id" onchange="this.form.submit()">
+          {% for member in staff_members %}
+          <option value="{{ member.id }}" {% if selected_staff and selected_staff.id == member.id %}selected{% endif %}>{{ member.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected_staff %}
+<div class="row g-3">
+  <div class="col-12 col-xl-6">
+    <div class="card mb-3">
+      <div class="card-header">Рабочие часы</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>День</th><th>Начало</th><th>Конец</th><th></th></tr></thead>
+          <tbody>
+            {% for item in working_hours %}
+            <tr>
+              <td>{{ weekdays[item.weekday] }}</td>
+              <td>{{ item.start_time.strftime('%H:%M') }}</td>
+              <td>{{ item.end_time.strftime('%H:%M') }}</td>
+              <td class="text-end">
+                <form method="post" action="/admin/schedule/working-hours/{{ item.id }}/delete">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-muted text-center py-3">Расписание не задано</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body border-top">
+        <form class="row g-2 align-items-end" method="post" action="/admin/schedule/working-hours">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <input type="hidden" name="staff_id" value="{{ selected_staff.id }}">
+          <div class="col-4">
+            <label class="form-label small text-muted">День</label>
+            <select class="form-select" name="weekday">
+              {% for day in weekdays %}<option value="{{ loop.index0 }}">{{ day }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-3">
+            <label class="form-label small text-muted">С</label>
+            <input class="form-control" type="time" name="start_time" value="10:00">
+          </div>
+          <div class="col-3">
+            <label class="form-label small text-muted">До</label>
+            <input class="form-control" type="time" name="end_time" value="20:00">
+          </div>
+          <div class="col-2">
+            <button class="btn btn-primary w-100" type="submit">+</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Перерывы</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>День</th><th>Интервал</th><th></th></tr></thead>
+          <tbody>
+            {% for item in breaks %}
+            <tr>
+              <td>{{ weekdays[item.weekday] }}</td>
+              <td>{{ item.start_time.strftime('%H:%M') }}–{{ item.end_time.strftime('%H:%M') }}</td>
+              <td class="text-end">
+                <form method="post" action="/admin/schedule/breaks/{{ item.id }}/delete">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-muted text-center py-3">Перерывов нет</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body border-top">
+        <form class="row g-2 align-items-end" method="post" action="/admin/schedule/breaks">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <input type="hidden" name="staff_id" value="{{ selected_staff.id }}">
+          <div class="col-4">
+            <label class="form-label small text-muted">День</label>
+            <select class="form-select" name="weekday">
+              {% for day in weekdays %}<option value="{{ loop.index0 }}">{{ day }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-3">
+            <label class="form-label small text-muted">С</label>
+            <input class="form-control" type="time" name="start_time" value="14:00">
+          </div>
+          <div class="col-3">
+            <label class="form-label small text-muted">До</label>
+            <input class="form-control" type="time" name="end_time" value="15:00">
+          </div>
+          <div class="col-2">
+            <button class="btn btn-primary w-100" type="submit">+</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card">
+      <div class="card-header">Выходные и отпуска</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Период</th><th>Причина</th><th></th></tr></thead>
+          <tbody>
+            {% for item in time_offs %}
+            <tr>
+              <td>{{ fmt_dt(item.start_at) }} — {{ fmt_dt(item.end_at) }}</td>
+              <td>{{ item.reason or '—' }}</td>
+              <td class="text-end">
+                <form method="post" action="/admin/schedule/time-off/{{ item.id }}/delete">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-muted text-center py-3">Выходных нет</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body border-top">
+        <form method="post" action="/admin/schedule/time-off">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <input type="hidden" name="staff_id" value="{{ selected_staff.id }}">
+          <div class="mb-2">
+            <label class="form-label small text-muted">Начало</label>
+            <input class="form-control" type="datetime-local" name="start_at" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small text-muted">Конец</label>
+            <input class="form-control" type="datetime-local" name="end_at" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Причина</label>
+            <input class="form-control" name="reason" placeholder="Отпуск / выходной">
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Добавить выходной</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning">Сначала добавьте мастера.</div>
+{% endif %}
+{% endblock %}

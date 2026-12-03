@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Настройки — VEYRO{% endblock %}
+{% block page_title %}Настройки{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="post" action="/admin/settings">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label">Название барбершопа</label>
+          <input class="form-control" name="name" value="{{ business.name }}" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">Телефон</label>
+          <input class="form-control" name="phone" value="{{ business.phone or '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Адрес</label>
+          <input class="form-control" name="address" value="{{ business.address or '' }}">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Часовой пояс</label>
+          <input class="form-control" name="timezone" value="{{ business.timezone }}">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Валюта</label>
+          <input class="form-control" name="currency" value="{{ business.currency }}">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">Telegram ID администратора</label>
+          <input class="form-control" name="admin_telegram_id" value="{{ business.admin_telegram_id or '' }}" placeholder="Например, 123456789">
+        </div>
+
+        <div class="col-6 col-md-3">
+          <label class="form-label">Шаг слотов, мин</label>
+          <input class="form-control" type="number" name="slot_step_min" value="{{ business.slot_step_min }}" min="5">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Буфер, мин</label>
+          <input class="form-control" type="number" name="buffer_min" value="{{ business.buffer_min }}" min="0">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Горизонт, дней</label>
+          <input class="form-control" type="number" name="booking_horizon_days" value="{{ business.booking_horizon_days }}" min="1">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Мин. до записи, мин</label>
+          <input class="form-control" type="number" name="lead_time_min" value="{{ business.lead_time_min }}" min="0">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Отмена за, часов</label>
+          <input class="form-control" type="number" name="cancellation_hours" value="{{ business.cancellation_hours }}" min="0">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Макс. активных записей</label>
+          <input class="form-control" type="number" name="max_active_bookings" value="{{ business.max_active_bookings }}" min="1">
+        </div>
+      </div>
+      <button class="btn btn-primary mt-4" type="submit">Сохранить настройки</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

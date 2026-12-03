@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Услуга — VEYRO{% endblock %}
+{% block page_title %}Редактирование услуги{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="post" action="/admin/services/{{ service.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Название</label>
+          <input class="form-control" name="name" value="{{ service.name }}" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Описание</label>
+          <textarea class="form-control" name="description" rows="3">{{ service.description or '' }}</textarea>
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Длительность, мин</label>
+          <input class="form-control" type="number" name="duration_min" value="{{ service.duration_min }}" min="1" required>
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Цена, ₽</label>
+          <input class="form-control" type="number" name="price_rub" value="{{ '%.0f'|format(service.price_cents / 100) }}" min="0" step="1" required>
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Порядок</label>
+          <input class="form-control" type="number" name="sort_order" value="{{ service.sort_order }}">
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if service.is_active %}checked{% endif %}>
+            <label class="form-check-label" for="is_active">Услуга активна</label>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+        <a class="btn btn-outline-secondary" href="/admin/services">Назад</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

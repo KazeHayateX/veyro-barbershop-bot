@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Записи — VEYRO{% endblock %}
+{% block page_title %}Записи{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body">
+    <form
+      class="row g-2 align-items-end"
+      method="get"
+      action="/admin/bookings"
+      hx-get="/admin/bookings"
+      hx-target="#bookings-table"
+      hx-select="#bookings-table"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      hx-trigger="change, submit"
+      hx-indicator="#bookings-loading"
+    >
+      <div class="col-12 col-md-3">
+        <label class="form-label small text-muted">Дата</label>
+        <input class="form-control" type="date" name="date" value="{{ selected_day.isoformat() }}">
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small text-muted">Статус</label>
+        <select class="form-select" name="status">
+          <option value="">Все</option>
+          {% for status in statuses %}
+          <option value="{{ status.value }}" {% if status_filter == status.value %}selected{% endif %}>{{ status_label(status.value) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small text-muted">Мастер</label>
+        <select class="form-select" name="staff_id">
+          <option value="">Все</option>
+          {% for member in staff_members %}
+          <option value="{{ member.id }}" {% if staff_id == member.id %}selected{% endif %}>{{ member.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2 align-items-center">
+        <button class="btn btn-primary flex-grow-1" type="submit">Показать</button>
+        <a class="btn btn-outline-secondary" href="/admin/bookings">Сброс</a>
+        <span id="bookings-loading" class="htmx-indicator spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="bookings-table">
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Время</th>
+            <th>Клиент</th>
+            <th>Телефон</th>
+            <th>Услуга</th>
+            <th>Мастер</th>
+            <th>Цена</th>
+            <th>Статус</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in appointments %}
+          <tr>
+            <td class="fw-semibold">{{ fmt_dt(item.start_at) }}</td>
+            <td>{{ item.client.first_name }} {{ item.client.last_name or '' }}</td>
+            <td>{{ item.client.phone or '—' }}</td>
+            <td>{{ item.service.name }}</td>
+            <td>{{ item.staff.name }}</td>
+            <td>{{ money(item.price_cents, item.currency) }}</td>
+            <td><span class="badge {{ status_class(item.status) }}">{{ status_label(item.status) }}</span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/admin/bookings/{{ item.id }}">Открыть</a></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">Записей нет</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

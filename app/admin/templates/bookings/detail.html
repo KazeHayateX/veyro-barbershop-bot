@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Запись — VEYRO{% endblock %}
+{% block page_title %}Карточка записи{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{ fmt_dt(appointment.start_at) }}</span>
+        <span class="badge {{ status_class(appointment.status) }}">{{ status_label(appointment.status) }}</span>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Клиент</dt>
+          <dd class="col-sm-8">{{ appointment.client.first_name }} {{ appointment.client.last_name or '' }}</dd>
+          <dt class="col-sm-4">Телефон</dt>
+          <dd class="col-sm-8">{{ appointment.client.phone or '—' }}</dd>
+          <dt class="col-sm-4">Telegram</dt>
+          <dd class="col-sm-8">
+            {% if appointment.client.telegram_id %}
+              <a href="tg://user?id={{ appointment.client.telegram_id }}">{{ appointment.client.telegram_id }}</a>
+            {% else %}—{% endif %}
+          </dd>
+          <dt class="col-sm-4">Услуга</dt>
+          <dd class="col-sm-8">{{ appointment.service.name }}</dd>
+          <dt class="col-sm-4">Мастер</dt>
+          <dd class="col-sm-8">{{ appointment.staff.name }}</dd>
+          <dt class="col-sm-4">Длительность</dt>
+          <dd class="col-sm-8">{{ appointment.service.duration_min }} мин</dd>
+          <dt class="col-sm-4">Цена</dt>
+          <dd class="col-sm-8">{{ money(appointment.price_cents, appointment.currency) }}</dd>
+          <dt class="col-sm-4">Источник</dt>
+          <dd class="col-sm-8">{{ 'Бот' if appointment.source == 'bot' else 'Админка' }}</dd>
+          <dt class="col-sm-4">Комментарий</dt>
+          <dd class="col-sm-8">{{ appointment.comment or '—' }}</dd>
+          <dt class="col-sm-4">Создана</dt>
+          <dd class="col-sm-8">{{ fmt_dt(appointment.created_at) }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    {% if appointment.status == 'confirmed' %}
+    <div class="card mb-3">
+      <div class="card-header">Изменить время</div>
+      <div class="card-body">
+        <form method="post" action="/admin/bookings/{{ appointment.id }}/reschedule">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <div class="row g-2">
+            <div class="col-7">
+              <label class="form-label small text-muted">Дата</label>
+              <input class="form-control" type="date" name="date" value="{{ local_start.strftime('%Y-%m-%d') }}" required>
+            </div>
+            <div class="col-5">
+              <label class="form-label small text-muted">Время</label>
+              <input class="form-control" type="time" name="time" value="{{ local_start.strftime('%H:%M') }}" required>
+            </div>
+          </div>
+          <button class="btn btn-primary w-100 mt-3" type="submit">Перенести</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">Статус</div>
+      <div class="card-body d-flex gap-2">
+        <form method="post" action="/admin/bookings/{{ appointment.id }}/status" class="flex-grow-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <input type="hidden" name="new_status" value="completed">
+          <button class="btn btn-outline-primary w-100" type="submit">Пришёл</button>
+        </form>
+        <form method="post" action="/admin/bookings/{{ appointment.id }}/status" class="flex-grow-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <input type="hidden" name="new_status" value="no_show">
+          <button class="btn btn-outline-danger w-100" type="submit">Не пришёл</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Отмена</div>
+      <div class="card-body">
+        <form method="post" action="/admin/bookings/{{ appointment.id }}/cancel">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <label class="form-label small text-muted">Причина</label>
+          <input class="form-control" name="reason" placeholder="Необязательно">
+          <button class="btn btn-outline-danger w-100 mt-3" type="submit">Отменить запись</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-secondary">Запись уже закрыта. Изменения недоступны.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

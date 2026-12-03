@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Услуги — VEYRO{% endblock %}
+{% block page_title %}Услуги{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Название</th>
+              <th>Длительность</th>
+              <th>Цена</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for service in services %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ service.name }}</div>
+                <div class="text-muted small">{{ service.description or '' }}</div>
+              </td>
+              <td>{{ service.duration_min }} мин</td>
+              <td>{{ money(service.price_cents, service.currency) }}</td>
+              <td>
+                <span class="badge {{ 'text-bg-success' if service.is_active else 'text-bg-secondary' }}">
+                  {{ 'Активна' if service.is_active else 'Выключена' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" href="/admin/services/{{ service.id }}">Изменить</a>
+                <form class="d-inline" method="post" action="/admin/services/{{ service.id }}/toggle">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+                  <button class="btn btn-sm btn-outline-secondary" type="submit">Вкл/выкл</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">Услуг пока нет</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="card">
+      <div class="card-header">Добавить услугу</div>
+      <div class="card-body">
+        <form method="post" action="/admin/services">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <div class="mb-3">
+            <label class="form-label">Название</label>
+            <input class="form-control" name="name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Описание</label>
+            <textarea class="form-control" name="description" rows="2"></textarea>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label">Длительность, мин</label>
+              <input class="form-control" type="number" name="duration_min" value="60" min="1" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Цена, ₽</label>
+              <input class="form-control" type="number" name="price_rub" value="2500" min="0" step="1" required>
+            </div>
+          </div>
+          <input type="hidden" name="sort_order" value="0">
+          <button class="btn btn-primary w-100 mt-3" type="submit">Создать</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

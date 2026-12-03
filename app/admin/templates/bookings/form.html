@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Новая запись — VEYRO{% endblock %}
+{% block page_title %}Новая запись{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    {% if not services or not staff_members %}
+      <div class="alert alert-warning">
+        Сначала добавьте хотя бы одну активную услугу и одного активного мастера.
+      </div>
+    {% endif %}
+    <form method="post" action="/admin/bookings/new">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label">Услуга</label>
+          <select class="form-select" name="service_id" required>
+            {% for service in services %}
+            <option value="{{ service.id }}">{{ service.name }} — {{ service.duration_min }} мин — {{ money(service.price_cents, service.currency) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">Мастер</label>
+          <select class="form-select" name="staff_id" required>
+            {% for member in staff_members %}
+            <option value="{{ member.id }}">{{ member.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Дата</label>
+          <input class="form-control" type="date" name="date" value="{{ form.date }}" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">Время</label>
+          <input class="form-control" type="time" name="time" value="{{ form.time }}" required>
+        </div>
+        <div class="col-12 col-md-5">
+          <label class="form-label">Имя клиента</label>
+          <input class="form-control" name="client_name" value="{{ form.client_name }}" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">Телефон</label>
+          <input class="form-control" name="phone" value="{{ form.phone }}" placeholder="+7 999 123-45-67" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">Комментарий</label>
+          <input class="form-control" name="comment" value="{{ form.comment }}">
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" type="submit">Создать запись</button>
+        <a class="btn btn-outline-secondary" href="/admin/bookings">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

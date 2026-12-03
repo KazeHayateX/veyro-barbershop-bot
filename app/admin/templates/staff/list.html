@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Мастера — VEYRO{% endblock %}
+{% block page_title %}Мастера{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Мастер</th>
+              <th>Услуги</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for member in staff_members %}
+            <tr>
+              <td class="fw-semibold">{{ member.name }}</td>
+              <td>
+                {% for service in member.services %}
+                  <span class="badge text-bg-light border">{{ service.name }}</span>
+                {% else %}
+                  <span class="text-muted">Не назначены</span>
+                {% endfor %}
+              </td>
+              <td>
+                <span class="badge {{ 'text-bg-success' if member.is_active else 'text-bg-secondary' }}">
+                  {{ 'Активен' if member.is_active else 'Выключен' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" href="/admin/staff/{{ member.id }}">Изменить</a>
+                <form class="d-inline" method="post" action="/admin/staff/{{ member.id }}/toggle">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+                  <button class="btn btn-sm btn-outline-secondary" type="submit">Вкл/выкл</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">Мастеров пока нет</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="card">
+      <div class="card-header">Добавить мастера</div>
+      <div class="card-body">
+        <form method="post" action="/admin/staff">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <div class="mb-3">
+            <label class="form-label">Имя</label>
+            <input class="form-control" name="name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Описание</label>
+            <textarea class="form-control" name="description" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Фото URL</label>
+            <input class="form-control" name="photo_url" placeholder="https://...">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Услуги</label>
+            {% for service in services %}
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="service_ids" value="{{ service.id }}" id="service-{{ service.id }}">
+              <label class="form-check-label" for="service-{{ service.id }}">{{ service.name }}</label>
+            </div>
+            {% else %}
+            <div class="text-muted small">Сначала создайте услуги.</div>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="sort_order" value="0">
+          <button class="btn btn-primary w-100" type="submit">Создать</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

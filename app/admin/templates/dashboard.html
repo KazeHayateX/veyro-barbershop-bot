@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — VEYRO{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-label">Записей сегодня</div>
+        <div class="stat-value">{{ stats.today_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-label">Записей на неделю</div>
+        <div class="stat-value">{{ stats.week_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-label">Выручка за неделю</div>
+        <div class="stat-value">{{ money(stats.revenue_cents) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-label">Неявки за 30 дней</div>
+        <div class="stat-value">{{ stats.no_show_rate }}%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Записи на сегодня</span>
+    <a class="btn btn-sm btn-outline-secondary" href="/admin/bookings?date={{ today.isoformat() }}">Все записи</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Время</th>
+          <th>Клиент</th>
+          <th>Услуга</th>
+          <th>Мастер</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in today_items %}
+        <tr>
+          <td class="fw-semibold">{{ fmt_dt(item.start_at) }}</td>
+          <td>
+            <div>{{ item.client.first_name }} {{ item.client.last_name or '' }}</div>
+            <div class="text-muted small">{{ item.client.phone or '—' }}</div>
+          </td>
+          <td>{{ item.service.name }}</td>
+          <td>{{ item.staff.name }}</td>
+          <td><span class="badge {{ status_class(item.status) }}">{{ status_label(item.status) }}</span></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/admin/bookings/{{ item.id }}">Открыть</a></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">На сегодня записей нет</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
